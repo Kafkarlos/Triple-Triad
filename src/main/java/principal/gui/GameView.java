@@ -230,18 +230,24 @@ public class GameView {
 	}
 
 	private void encerrarPartida() {
-		partidaEncerrada = true;
-
 		Color vencedor = controlador.verifyMatchResult();
 		int[] placar = controlador.gameScore();
 
 		if (vencedor == Color.GRAY) {
+			controlador.suddenDeath();
+			turno = 0;
+			partidaEncerrada = false;
 			rotuloMensagem.setText("Empate por " + placar[0] + " x " + placar[1]
-					+ ". Clique em NOVA PARTIDA para jogar a morte súbita.");
-		} else {
-			rotuloMensagem.setText("Fim de jogo! " + nomeDoJogador(vencedor) + " venceu por "
-					+ placar[0] + " x " + placar[1] + ".");
+					+ "! Morte súbita iniciada com as cartas da cor de cada jogador.");
+			rotuloDica.setText(DICA_DA_MAO);
+			atualizarTela();
+			return;
 		}
+
+		partidaEncerrada = true;
+
+		rotuloMensagem.setText("Fim de jogo! " + nomeDoJogador(vencedor) + " venceu por "
+				+ placar[0] + " x " + placar[1] + ".");
 
 		rotuloTurno.setText("PARTIDA ENCERRADA");
 		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul");
