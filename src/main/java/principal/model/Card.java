@@ -83,7 +83,11 @@ public class Card {
 		this.owner = player;
 	}
 
+	public int getId() { return id; }
+
 	public String getName() { return name; }
+
+	public String getElement() { return element; }
 
 	public int getRank(String direction) {
 		Integer value = ranks.get(direction);

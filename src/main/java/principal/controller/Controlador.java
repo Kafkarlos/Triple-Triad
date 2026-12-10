@@ -1,5 +1,8 @@
 package principal.controller;
 
+import java.util.List;
+
+import principal.model.Card;
 import principal.model.Player;
 import principal.model.TripleTriad;
 import principal.model.enums.Color;
@@ -42,5 +45,13 @@ public class Controlador {
 	
 	public String showBoard() {
 		return game.showBoard();
+	}
+	
+	public Card getCard(int row, int col) {
+		return game.getCard(row, col);
+	}
+	
+	public List<Card> getHandOfTurn(int turn) {
+		return game.getHandOfTurn(turn);
 	}
 }

@@ -100,6 +100,7 @@ Também é possível abrir o projeto no VS Code ou no Eclipse e executar a class
 
 - **Java 8** – Linguagem principal do projeto
 - **Maven** – Gerenciamento de dependências e build
+- **JavaFX** — Interface gráfica (janela, cenas, tabuleiro)
 - **JLine** – Estilos de cor, limpeza de tela e manipulação do terminal
 
 ## ⚙️ Ferramentas de Desenvolvimento
@@ -110,4 +111,46 @@ Também é possível abrir o projeto no VS Code ou no Eclipse e executar a class
 ## Autor
 
 | [<img loading="lazy" src="https://avatars.githubusercontent.com/u/154551754?v=4" width=115><br><sub>Carlos Henrique</sub>](https://github.com/Kafkarlos) |  [<img loading="lazy" src="https://avatars.githubusercontent.com/u/211078180?v=4" width=115><br><sub>Miguel Luan</sub>](https://github.com/MiguelLuan) | 
+
+# Interface gráfica (JavaFX)
+
+O projeto também conta com uma interface gráfica em JavaFX, além do terminal:
+
+- **Janela (Stage)**: 1440 x 1024, com o título "Triple Triad".
+- **Duas cenas**: `MenuView` (menu) e `GameView` (partida). As duas são criadas uma única vez e trocadas pelo `SceneManager`, então o estado da partida continua intacto ao ir e voltar do menu.
+- **Troca de cena por botão**: o botão **JOGAR** do menu chama `cenas.trocarPara(SceneManager.JOGO)`, e o botão **VOLTAR AO MENU** da partida chama `cenas.trocarPara(SceneManager.MENU)`.
+- **Partida pela interface**: clique em uma casa vazia do tabuleiro; a primeira carta da mão (destacada em dourado) é jogada, a regra de captura e de combo acontece e o placar é atualizado na hora.
+
+## Como executar a interface
+
+Execute a classe `principal.Main` (botão Run do Eclipse ou o comando abaixo). Sem argumentos, ela abre a janela do jogo:
+
+```bash
+mvn compile exec:java -Dexec.mainClass="principal.Main"
+```
+
+Para jogar no terminal, passe o argumento `console`:
+
+```bash
+mvn compile exec:java -Dexec.mainClass="principal.Main" -Dexec.args="console"
+```
+
+## Estrutura da interface
+
+```
+src/main/java/principal/gui
+├── App.java            # Application: cria o Stage 1440 x 1024 e registra as cenas
+├── SceneManager.java   # guarda as cenas e faz a troca no Stage
+├── MenuView.java       # cena do menu (JOGAR / SAIR)
+├── GameView.java       # cena da partida (tabuleiro, mão, placar)
+└── CardView.java       # desenho de uma carta (arte + valores + dono)
+src/main/resources/Style/style.css   # estilos da interface
+```
+
+## Requisitos da interface
+
+O projeto continua em **Java 8**: o JavaFX já vem embutido no JDK 8 (`jre/lib/ext/jfxrt.jar`), por isso não é preciso adicionar dependências no `pom.xml`. Basta o Eclipse estar configurado com um JRE/JDK 8 (`JavaSE-1.8`), como já está no `.classpath`.
+
+> Se o projeto for migrado para JDK 11 ou superior, será preciso declarar os módulos `org.openjfx:javafx-controls` e `org.openjfx:javafx-graphics` no `pom.xml`, além de ajustar o Eclipse para o novo JDK.
+
 | :---: | :---: | 

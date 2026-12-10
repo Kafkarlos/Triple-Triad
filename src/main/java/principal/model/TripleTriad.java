@@ -166,6 +166,22 @@ public class TripleTriad {
 		return row < ROWBOARD && row >= 0 && col >= 0 && col < COLBOARD;
 	}
 	
+	public Card getCard(int row, int col) {
+		if(!checkPosition(row, col)) {
+			return null;
+		}
+		return board.verifyCardPosistionInBounds(row, col);
+	}
+	
+	public List<Card> getHandOfTurn(int turn) {
+		Player current = (turn % 2 == 0) ? player1 : player2;
+		return current.getHand();
+	}
+	
+	public Player getPlayerOfTurn(int turn) {
+		return (turn % 2 == 0) ? player1 : player2;
+	}
+	
 	public Color verifyMatchResult() {
 		Color colorOwner;
 		if(player1.getPoints() > player2.getPoints()) {

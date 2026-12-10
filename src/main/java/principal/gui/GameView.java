@@ -1,0 +1,266 @@
+package principal.gui;
+
+import java.net.URL;
+import java.util.List;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import principal.controller.Controlador;
+import principal.model.Card;
+import principal.model.Player;
+import principal.model.enums.Color;
+
+/**
+ * Cena da partida: tabuleiro 3x3 clicável, mão do jogador da vez, placar e
+ * botões para voltar ao menu ou começar outra partida.
+ *
+ * A cada clique em uma casa vazia a primeira carta da mão do jogador da vez é
+ * jogada (regra "Order" do Triple Triad) e o turno passa para o adversário.
+ */
+public class GameView {
+
+	private static final int LINHAS = 3;
+	private static final int COLUNAS = 3;
+	private static final int TOTAL_DE_JOGADAS = LINHAS * COLUNAS;
+	private static final double TAMANHO_CASA = 200;
+	private static final double TAMANHO_CARTA_DA_MAO = 140;
+
+	private final SceneManager cenas;
+	private final Scene cena;
+
+	private final GridPane tabuleiro = new GridPane();
+	private final HBox maoDoJogador = new HBox(18);
+	private final Label rotuloTurno = new Label();
+	private final Label rotuloPlacar = new Label();
+	private final Label rotuloMensagem = new Label();
+	private final Label rotuloDica = new Label();
+
+	private static final String DICA_DA_MAO = "A primeira carta da mão (destacada em dourado) é a que será jogada na casa escolhida.";
+	private static final String DICA_DE_FIM = "Clique em NOVA PARTIDA para jogar outra vez ou em VOLTAR AO MENU.";
+
+	private Controlador controlador;
+	private int turno;
+	private boolean partidaEncerrada;
+
+	public GameView(SceneManager cenas) {
+		this.cenas = cenas;
+		this.cena = criarCena();
+		novaPartida();
+	}
+
+	private Scene criarCena() {
+		BorderPane raiz = new BorderPane();
+		raiz.getStyleClass().add("tela-jogo");
+		raiz.setTop(criarCabecalho());
+		raiz.setCenter(criarCentro());
+		raiz.setBottom(criarRodape());
+
+		Scene cena = new Scene(raiz, App.LARGURA, App.ALTURA);
+		URL css = getClass().getResource("/Style/style.css");
+		if (css != null) {
+			cena.getStylesheets().add(css.toExternalForm());
+		}
+		cena.setOnKeyPressed(evento -> {
+			if (evento.getCode() == KeyCode.ESCAPE) {
+				cenas.trocarPara(SceneManager.MENU);
+			}
+		});
+		return cena;
+	}
+
+	private HBox criarCabecalho() {
+		Label titulo = new Label("TRIPLE TRIAD");
+		titulo.getStyleClass().add("titulo-pequeno");
+
+		rotuloTurno.getStyleClass().add("rotulo-turno");
+		rotuloPlacar.getStyleClass().add("rotulo-placar");
+
+		Button novaPartida = new Button("NOVA PARTIDA");
+		novaPartida.setId("botaoNovaPartida");
+		novaPartida.getStyleClass().add("botao-secundario");
+		novaPartida.setOnAction(evento -> novaPartida());
+
+		Button voltar = new Button("VOLTAR AO MENU");
+		voltar.setId("botaoVoltarMenu");
+		voltar.getStyleClass().add("botao-secundario");
+		voltar.setOnAction(evento -> cenas.trocarPara(SceneManager.MENU));
+
+		Region espaco = new Region();
+		HBox.setHgrow(espaco, Priority.ALWAYS);
+
+		HBox cabecalho = new HBox(20, titulo, espaco, rotuloTurno, rotuloPlacar, novaPartida, voltar);
+		cabecalho.setAlignment(Pos.CENTER_LEFT);
+		cabecalho.setPadding(new Insets(16, 32, 16, 32));
+		cabecalho.getStyleClass().add("cabecalho");
+		return cabecalho;
+	}
+
+	private VBox criarCentro() {
+		tabuleiro.setHgap(16);
+		tabuleiro.setVgap(16);
+		tabuleiro.setAlignment(Pos.CENTER);
+
+		rotuloMensagem.getStyleClass().add("mensagem");
+		rotuloMensagem.setText("");
+
+		VBox centro = new VBox(10, rotuloMensagem, tabuleiro);
+		centro.setAlignment(Pos.CENTER);
+		centro.setPadding(new Insets(8, 24, 8, 24));
+		return centro;
+	}
+
+	private VBox criarRodape() {
+		Label tituloMao = new Label("SUA MÃO");
+		tituloMao.getStyleClass().add("titulo-secundario");
+
+		rotuloDica.setText(DICA_DA_MAO);
+		rotuloDica.getStyleClass().add("dica");
+
+		maoDoJogador.setAlignment(Pos.CENTER);
+		maoDoJogador.setMinHeight(TAMANHO_CARTA_DA_MAO + 12);
+
+		VBox rodape = new VBox(6, tituloMao, maoDoJogador, rotuloDica);
+		rodape.setAlignment(Pos.CENTER);
+		rodape.setPadding(new Insets(6, 32, 16, 32));
+		return rodape;
+	}
+
+	/** Inicia uma partida nova do zero (sorteia cartas e limpa o tabuleiro). */
+	public void novaPartida() {
+		controlador = new Controlador(new Player(Color.RED), new Player(Color.BLUE));
+		controlador.startGame();
+		turno = 0;
+		partidaEncerrada = false;
+		rotuloMensagem.setText("");
+		rotuloDica.setText(DICA_DA_MAO);
+		atualizarTela();
+	}
+
+	private void jogar(int linha, int coluna) {
+		if (partidaEncerrada) {
+			return;
+		}
+		if (!controlador.playCard(linha, coluna, turno)) {
+			rotuloMensagem.setText("Essa casa já está ocupada. Escolha outra.");
+			return;
+		}
+
+		rotuloMensagem.setText("");
+		turno++;
+		atualizarTela();
+
+		if (turno >= TOTAL_DE_JOGADAS) {
+			encerrarPartida();
+		}
+	}
+
+	private void atualizarTela() {
+		desenharTabuleiro();
+		desenharMaoDoJogador();
+
+		Color corDaVez = corDoTurno();
+		rotuloTurno.setText("VEZ DE " + nomeDoJogador(corDaVez));
+		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul");
+		rotuloTurno.getStyleClass().add(corDaVez == Color.RED ? "turno-vermelho" : "turno-azul");
+
+		int[] placar = controlador.gameScore();
+		rotuloPlacar.setText("PONTOS: VERMELHO " + placar[0] + "  |  AZUL " + placar[1]);
+	}
+
+	private void desenharTabuleiro() {
+		tabuleiro.getChildren().clear();
+		for (int linha = 0; linha < LINHAS; linha++) {
+			for (int coluna = 0; coluna < COLUNAS; coluna++) {
+				tabuleiro.add(criarCasa(linha, coluna), coluna, linha);
+			}
+		}
+	}
+
+	private StackPane criarCasa(final int linha, final int coluna) {
+		Card carta = controlador.getCard(linha, coluna);
+
+		StackPane casa = new StackPane();
+		casa.setId("casa-" + linha + "-" + coluna);
+		casa.getStyleClass().add("casa");
+		casa.setPrefSize(TAMANHO_CASA, TAMANHO_CASA);
+		casa.setMinSize(TAMANHO_CASA, TAMANHO_CASA);
+		casa.setMaxSize(TAMANHO_CASA, TAMANHO_CASA);
+
+		if (carta != null) {
+			casa.getChildren().add(CardView.criar(carta, TAMANHO_CASA - 12));
+		} else {
+			Label vazio = new Label(String.valueOf(linha * COLUNAS + coluna + 1));
+			vazio.getStyleClass().add("casa-vazia");
+			casa.getChildren().add(vazio);
+			casa.getStyleClass().add("casa-livre");
+			if (!partidaEncerrada) {
+				casa.setOnMouseClicked(evento -> jogar(linha, coluna));
+			}
+		}
+		return casa;
+	}
+
+	private void desenharMaoDoJogador() {
+		maoDoJogador.getChildren().clear();
+		if (partidaEncerrada) {
+			return;
+		}
+
+		List<Card> cartas = controlador.getHandOfTurn(turno);
+		for (int i = 0; i < cartas.size(); i++) {
+			CardView visao = CardView.criar(cartas.get(i), TAMANHO_CARTA_DA_MAO);
+			visao.getStyleClass().add("carta-pequena");
+			if (i == 0) {
+				visao.getStyleClass().add("carta-proxima");
+			}
+			maoDoJogador.getChildren().add(visao);
+		}
+	}
+
+	private void encerrarPartida() {
+		partidaEncerrada = true;
+
+		Color vencedor = controlador.verifyMatchResult();
+		int[] placar = controlador.gameScore();
+
+		if (vencedor == Color.GRAY) {
+			rotuloMensagem.setText("Empate por " + placar[0] + " x " + placar[1]
+					+ ". Clique em NOVA PARTIDA para jogar a morte súbita.");
+		} else {
+			rotuloMensagem.setText("Fim de jogo! " + nomeDoJogador(vencedor) + " venceu por "
+					+ placar[0] + " x " + placar[1] + ".");
+		}
+
+		rotuloTurno.setText("PARTIDA ENCERRADA");
+		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul");
+		rotuloTurno.getStyleClass().add("turno-fim");
+
+		desenharTabuleiro();
+		maoDoJogador.getChildren().clear();
+		rotuloDica.setText(DICA_DE_FIM);
+	}
+
+	private Color corDoTurno() {
+		return (turno % 2 == 0) ? Color.RED : Color.BLUE;
+	}
+
+	private String nomeDoJogador(Color cor) {
+		return cor == Color.RED ? "JOGADOR 1 (VERMELHO)" : "JOGADOR 2 (AZUL)";
+	}
+
+	public Scene getCena() {
+		return cena;
+	}
+}
