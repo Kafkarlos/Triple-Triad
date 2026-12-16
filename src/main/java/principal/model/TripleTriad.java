@@ -141,10 +141,19 @@ public class TripleTriad {
 	}
 	
 	public void suddenDeath() {
-		board = new Board(3,3);
-		for(Card card: cards) {
-			card.getOwner().addHand(card);
+		board = new Board(ROWBOARD, COLBOARD);
+		player1.getHand().clear();
+		player2.getHand().clear();
+
+		for (Card card : cards) {
+			card.setVisible(false);
+			if (card.getOwner() != null) {
+				card.getOwner().addHand(card);
+			}
 		}
+
+		player1.initVisibleCards();
+		player2.initVisibleCards();
 	}
 	
 	public boolean playCard(int row, int col, int turn) {
@@ -164,6 +173,22 @@ public class TripleTriad {
 	
 	public boolean checkPosition(int row,int col) {
 		return row < ROWBOARD && row >= 0 && col >= 0 && col < COLBOARD;
+	}
+	
+	public Card getCard(int row, int col) {
+		if(!checkPosition(row, col)) {
+			return null;
+		}
+		return board.verifyCardPosistionInBounds(row, col);
+	}
+	
+	public List<Card> getHandOfTurn(int turn) {
+		Player current = (turn % 2 == 0) ? player1 : player2;
+		return current.getHand();
+	}
+	
+	public Player getPlayerOfTurn(int turn) {
+		return (turn % 2 == 0) ? player1 : player2;
 	}
 	
 	public Color verifyMatchResult() {

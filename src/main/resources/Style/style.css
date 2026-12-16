@@ -1,0 +1,207 @@
+/*
+ * Estilos da interface gráfica do Triple Triad.
+ * Paleta inspirada no jogo: azul profundo, dourado e as cores dos jogadores.
+ */
+
+.root {
+    -fx-font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+}
+
+.tela-menu {
+    -fx-background-color: linear-gradient(to bottom right, #0b1622, #16283c 55%, #0b1622);
+}
+
+.tela-jogo {
+    -fx-background-color: linear-gradient(to bottom, #0d1b28, #12202f 60%, #0a141d);
+}
+
+/* ---------- menu ---------- */
+
+.titulo {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 84px;
+    -fx-text-fill: #f2d98a;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.9), 26, 0.2, 0, 8);
+}
+
+.subtitulo {
+    -fx-font-size: 20px;
+    -fx-text-fill: #9fb3c8;
+}
+
+.baralho-menu {
+    -fx-padding: 10 0 4 0;
+    -fx-opacity: 0.92;
+}
+
+.miniatura {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 14, 0.15, 0, 5);
+}
+
+.dica {
+    -fx-font-size: 13px;
+    -fx-text-fill: #6b7c93;
+}
+
+/* ---------- botões ---------- */
+
+.botao-principal {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b263b;
+    -fx-background-color: linear-gradient(to bottom, #f8e6a4, #d3a63a);
+    -fx-background-radius: 12;
+    -fx-padding: 14 84 14 84;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(242, 217, 138, 0.45), 22, 0.2, 0, 4);
+}
+
+.botao-principal:hover {
+    -fx-background-color: linear-gradient(to bottom, #fff2bd, #e5bb55);
+}
+
+.botao-principal:pressed {
+    -fx-background-color: linear-gradient(to bottom, #d3a63a, #b98e28);
+}
+
+.botao-secundario {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #dfe8f2;
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+    -fx-border-color: rgba(159, 179, 200, 0.45);
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 9 20 9 20;
+    -fx-cursor: hand;
+}
+
+.botao-secundario:hover {
+    -fx-background-color: rgba(242, 217, 138, 0.16);
+    -fx-border-color: rgba(242, 217, 138, 0.7);
+    -fx-text-fill: #f2d98a;
+}
+
+.botao-secundario:pressed {
+    -fx-background-color: rgba(242, 217, 138, 0.28);
+}
+
+/* ---------- cabeçalho da partida ---------- */
+
+.cabecalho {
+    -fx-background-color: rgba(0, 0, 0, 0.35);
+    -fx-border-color: transparent transparent rgba(242, 217, 138, 0.30) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.titulo-pequeno {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 26px;
+    -fx-text-fill: #f2d98a;
+}
+
+.rotulo-turno {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.turno-vermelho {
+    -fx-text-fill: #ff7b7b;
+}
+
+.turno-azul {
+    -fx-text-fill: #7ab2ff;
+}
+
+.turno-fim {
+    -fx-text-fill: #f2d98a;
+}
+
+.rotulo-placar {
+    -fx-font-size: 15px;
+    -fx-text-fill: #c3d1e0;
+}
+
+.mensagem {
+    -fx-font-size: 18px;
+    -fx-text-fill: #f2d98a;
+    -fx-min-height: 26;
+}
+
+.titulo-secundario {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9fb3c8;
+}
+
+/* ---------- tabuleiro ---------- */
+
+.casa {
+    -fx-background-color: rgba(255, 255, 255, 0.04);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(159, 179, 200, 0.22);
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
+}
+
+.casa-livre:hover {
+    -fx-background-color: rgba(242, 217, 138, 0.10);
+    -fx-border-color: rgba(242, 217, 138, 0.55);
+    -fx-cursor: hand;
+}
+
+.casa-vazia {
+    -fx-font-size: 40px;
+    -fx-text-fill: rgba(159, 179, 200, 0.22);
+}
+
+/* ---------- cartas ---------- */
+
+.carta {
+    -fx-background-color: #0a121b;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 14, 0.15, 0, 5);
+}
+
+.carta-vermelha {
+    -fx-border-color: #e5484d;
+}
+
+.carta-azul {
+    -fx-border-color: #3b82f6;
+}
+
+.carta-neutra {
+    -fx-border-color: #6b7c93;
+}
+
+.carta-proxima {
+    -fx-border-color: #f2d98a;
+    -fx-border-width: 5;
+    -fx-effect: dropshadow(gaussian, rgba(242, 217, 138, 0.55), 22, 0.2, 0, 0);
+}
+
+.valor-carta {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.95), 6, 0.5, 0, 2);
+}
+
+.carta-pequena .valor-carta {
+    -fx-font-size: 21px;
+}
+
+.nome-carta {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f2d98a;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.95), 6, 0.6, 0, 1);
+}
+
+.carta-pequena .nome-carta {
+    -fx-font-size: 11px;
+}
