@@ -42,6 +42,7 @@ public class GameView {
 
 	private final GridPane tabuleiro = new GridPane();
 	private final HBox maoDoJogador = new HBox(18);
+	private final VBox maoVisivelOponente = new VBox(10);
 	private final Label rotuloTurno = new Label();
 	private final Label rotuloPlacar = new Label();
 	private final Label rotuloMensagem = new Label();
@@ -114,8 +115,14 @@ public class GameView {
 
 		rotuloMensagem.getStyleClass().add("mensagem");
 		rotuloMensagem.setText("");
+		
+		maoVisivelOponente.setAlignment(Pos.CENTER);
+	    maoVisivelOponente.setMinWidth(170);
+	    
+	    HBox areaTabuleiro = new HBox(32, tabuleiro, maoVisivelOponente);
+	    areaTabuleiro.setAlignment(Pos.CENTER);
 
-		VBox centro = new VBox(10, rotuloMensagem, tabuleiro);
+		VBox centro = new VBox(10, rotuloMensagem, areaTabuleiro);
 		centro.setAlignment(Pos.CENTER);
 		centro.setPadding(new Insets(8, 24, 8, 24));
 		return centro;
@@ -168,6 +175,7 @@ public class GameView {
 
 	private void atualizarTela() {
 		desenharTabuleiro();
+		desenharMaoVisivelOponente();
 		desenharMaoDoJogador();
 
 		Color corDaVez = corDoTurno();
@@ -178,6 +186,40 @@ public class GameView {
 		int[] placar = controlador.gameScore();
 		rotuloPlacar.setText("PONTOS: VERMELHO " + placar[0] + "  |  AZUL " + placar[1]);
 	}
+	
+	private void desenharMaoVisivelOponente() {
+	    maoVisivelOponente.getChildren().clear();
+	    if (partidaEncerrada) {
+	        return;
+	    }
+
+	    Player atual = controlador.getPlayerOfTurn(turno);
+	    Player oponente = (atual.getColor() == Color.RED)
+	            ? controlador.getPlayerOfTurn(turno + 1)
+	            : controlador.getPlayerOfTurn(turno - 1);
+
+	    Label titulo = new Label("OPONENTE");
+	    titulo.getStyleClass().add("titulo-secundario");
+
+	    Label subtitulo = new Label("Cartas visíveis");
+	    subtitulo.getStyleClass().add("dica");
+
+	    maoVisivelOponente.getChildren().addAll(titulo, subtitulo);
+
+	    List<Card> visiveis = oponente.getVisibleCards();
+	    if (visiveis.isEmpty()) {
+	        Label semVisiveis = new Label("Nenhuma");
+	        semVisiveis.getStyleClass().add("dica");
+	        maoVisivelOponente.getChildren().add(semVisiveis);
+	        return;
+	    }
+
+	    for (Card carta : visiveis) {
+	        CardView visao = CardView.criar(carta, 110);
+	        visao.getStyleClass().add("carta-pequena");
+	        maoVisivelOponente.getChildren().add(visao);
+	    }
+	}
 
 	private void desenharTabuleiro() {
 		tabuleiro.getChildren().clear();
@@ -187,6 +229,7 @@ public class GameView {
 			}
 		}
 	}
+	
 
 	private StackPane criarCasa(final int linha, final int coluna) {
 		Card carta = controlador.getCard(linha, coluna);

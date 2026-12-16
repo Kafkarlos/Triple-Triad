@@ -23,6 +23,10 @@ public class Controlador {
 	public boolean playCard(int row, int col, int turn) {
 		return game.playCard(row, col, turn);
 	}
+	
+	public Player getPlayerOfTurn(int turn) {
+	    return game.getPlayerOfTurn(turn);
+	}
 
 	public String gameScenario(int turn) {
 		return game.gameScenario(turn);
