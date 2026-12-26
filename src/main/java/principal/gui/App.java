@@ -7,12 +7,6 @@ import javafx.scene.Scene;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-/**
- * Ponto de entrada da interface gráfica do Triple Triad.
- *
- * Cria o Stage principal (1440x1024) e as duas cenas do jogo: o menu e a
- * partida. A troca entre elas é feita pelo {@link SceneManager}.
- */
 public class App extends Application {
 
 	public static final double LARGURA = 1440;
@@ -36,7 +30,6 @@ public class App extends Application {
 		cenas.trocarPara(SceneManager.MENU);
 		stage.show();
 
-		// garante o tamanho exato da janela pedido (1440x1024)
 		stage.setWidth(LARGURA);
 		stage.setHeight(ALTURA);
 		stage.setMinWidth(1024);

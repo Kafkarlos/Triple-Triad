@@ -14,13 +14,6 @@ import javafx.scene.layout.StackPane;
 import principal.model.Card;
 import principal.model.enums.Color;
 
-/**
- * Componente visual de uma carta: usa a arte de /Images como fundo e desenha
- * os quatro valores (cima, esquerda, direita e baixo) e o nome por cima.
- *
- * A borda da carta indica o dono: vermelha (Jogador 1), azul (Jogador 2) ou
- * cinza quando a carta ainda não pertence a ninguém.
- */
 public class CardView extends StackPane {
 
 	private static final Map<Integer, Image> CACHE_DE_ARTES = new HashMap<Integer, Image>();
@@ -79,7 +72,6 @@ public class CardView extends StackPane {
 		return rotulo;
 	}
 
-	/** A letra A representa o valor 10, como no tabuleiro do jogo. */
 	private static String textoDoValor(int numero) {
 		return numero >= 10 ? "A" : String.valueOf(numero);
 	}

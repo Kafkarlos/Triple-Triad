@@ -6,13 +6,6 @@ import java.util.Map;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * Responsável por guardar as cenas do jogo e trocá-las no Stage principal.
- *
- * As cenas são criadas uma única vez e reaproveitadas, então o estado da
- * partida (tabuleiro, mão dos jogadores, placar) continua intacto ao
- * alternar entre o menu e o jogo.
- */
 public class SceneManager {
 
 	public static final String MENU = "menu";

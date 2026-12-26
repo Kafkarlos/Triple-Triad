@@ -15,10 +15,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/**
- * Cena do menu principal: título, botão JOGAR (vai para a cena do jogo),
- * botão SAIR e uma prévia de algumas cartas.
- */
 public class MenuView {
 
 	private final SceneManager cenas;

@@ -22,13 +22,6 @@ import principal.model.Card;
 import principal.model.Player;
 import principal.model.enums.Color;
 
-/**
- * Cena da partida: tabuleiro 3x3 clicável, mão do jogador da vez, placar e
- * botões para voltar ao menu ou começar outra partida.
- *
- * A cada clique em uma casa vazia a primeira carta da mão do jogador da vez é
- * jogada (regra "Order" do Triple Triad) e o turno passa para o adversário.
- */
 public class GameView {
 
 	private static final int LINHAS = 3;
@@ -222,7 +215,6 @@ public class GameView {
 		atualizarTela();
 	}
 
-	/** Inicia uma partida nova do zero (sorteia cartas e limpa o tabuleiro). */
 	public void novaPartida() {
 		controlador = new Controlador(new Player(Color.RED), new Player(Color.BLUE));
 		controlador.startGame();
