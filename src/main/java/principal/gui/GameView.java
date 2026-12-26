@@ -14,8 +14,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -46,7 +44,11 @@ public class GameView {
 	private final HBox maoDoJogador = new HBox(18);
 	private final VBox maoVisivelOponente = new VBox(10);
 	private final Label rotuloTurno = new Label();
-	private final Label rotuloPlacar = new Label();
+	private final HBox rotuloPlacar = new HBox(12);
+	private final Label rotuloPrefixoPlacar = new Label("PONTOS:");
+	private final Label rotuloPontosVermelho = new Label();
+	private final Label rotuloSeparadorPlacar = new Label("|");
+	private final Label rotuloPontosAzul = new Label();
 	private final Label rotuloMensagem = new Label();
 	private final Label rotuloDica = new Label();
 
@@ -88,12 +90,20 @@ public class GameView {
 		return cena;
 	}
 
-	private HBox criarCabecalho() {
+	private StackPane criarCabecalho() {
 		Label titulo = new Label("TRIPLE TRIAD");
 		titulo.getStyleClass().add("titulo-pequeno");
 
 		rotuloTurno.getStyleClass().add("rotulo-turno");
+
+		rotuloPlacar.setAlignment(Pos.CENTER);
 		rotuloPlacar.getStyleClass().add("rotulo-placar");
+		rotuloPrefixoPlacar.getStyleClass().add("placar-prefixo");
+		rotuloPontosVermelho.getStyleClass().add("placar-vermelho");
+		rotuloSeparadorPlacar.getStyleClass().add("placar-separador");
+		rotuloPontosAzul.getStyleClass().add("placar-azul");
+		rotuloPlacar.getChildren().setAll(rotuloPrefixoPlacar, rotuloPontosVermelho,
+				rotuloSeparadorPlacar, rotuloPontosAzul);
 
 		Button novaPartida = new Button("NOVA PARTIDA");
 		novaPartida.setId("botaoNovaPartida");
@@ -107,12 +117,17 @@ public class GameView {
 		voltar.getStyleClass().add("botao-secundario");
 		voltar.setOnAction(evento -> cenas.trocarPara(SceneManager.MENU));
 
-		Region espaco = new Region();
-		HBox.setHgrow(espaco, Priority.ALWAYS);
+		VBox centroCabecalho = new VBox(4, rotuloTurno, rotuloPlacar);
+		centroCabecalho.setAlignment(Pos.CENTER);
 
-		HBox cabecalho = new HBox(20, titulo, espaco, rotuloTurno, rotuloPlacar, novaPartida, voltar);
-		cabecalho.setAlignment(Pos.CENTER_LEFT);
-		cabecalho.setPadding(new Insets(16, 32, 16, 32));
+		HBox acoes = new HBox(12, novaPartida, voltar);
+		acoes.setAlignment(Pos.CENTER_RIGHT);
+
+		StackPane cabecalho = new StackPane(titulo, centroCabecalho, acoes);
+		StackPane.setAlignment(titulo, Pos.CENTER_LEFT);
+		StackPane.setAlignment(centroCabecalho, Pos.CENTER);
+		StackPane.setAlignment(acoes, Pos.CENTER_RIGHT);
+		cabecalho.setPadding(new Insets(12, 32, 12, 32));
 		cabecalho.getStyleClass().add("cabecalho");
 		return cabecalho;
 	}
@@ -193,7 +208,8 @@ public class GameView {
 		rotuloTurno.getStyleClass().add(corDaVez == Color.RED ? "turno-vermelho" : "turno-azul");
 
 		int[] placar = controlador.gameScore();
-		rotuloPlacar.setText("PONTOS: VERMELHO " + placar[0] + "  |  AZUL " + placar[1]);
+		rotuloPontosVermelho.setText("VERMELHO " + placar[0]);
+		rotuloPontosAzul.setText("AZUL " + placar[1]);
 	}
 	
 	private void desenharMaoVisivelOponente() {

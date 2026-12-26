@@ -1,7 +1,10 @@
 package principal.gui;
 
+import java.io.InputStream;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 /**
@@ -17,6 +20,7 @@ public class App extends Application {
 
 	@Override
 	public void start(Stage stage) {
+		carregarFonte();
 		SceneManager cenas = new SceneManager(stage);
 
 		GameView jogo = new GameView(cenas);
@@ -37,6 +41,13 @@ public class App extends Application {
 		stage.setHeight(ALTURA);
 		stage.setMinWidth(1024);
 		stage.setMinHeight(768);
+	}
+
+	private void carregarFonte() {
+		InputStream fonte = getClass().getResourceAsStream("/Fonts/Heavy Metal Rocking.ttf");
+		if (fonte != null) {
+			Font.loadFont(fonte, 20);
+		}
 	}
 
 	public static void main(String[] args) {
