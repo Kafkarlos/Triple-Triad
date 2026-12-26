@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -48,6 +49,7 @@ public class MenuView {
 
 		Button jogar = new Button("JOGAR");
 		jogar.setId("botaoJogar");
+		jogar.setFocusTraversable(false);
 		jogar.getStyleClass().add("botao-principal");
 		jogar.setOnAction(evento -> {
 			jogo.novaPartida();
@@ -56,6 +58,7 @@ public class MenuView {
 
 		Button sair = new Button("SAIR");
 		sair.setId("botaoSair");
+		sair.setFocusTraversable(false);
 		sair.getStyleClass().add("botao-secundario");
 		sair.setOnAction(evento -> Platform.exit());
 
@@ -70,6 +73,7 @@ public class MenuView {
 
 		Scene cena = new Scene(raiz, App.LARGURA, App.ALTURA);
 		aplicarEstilo(cena);
+		bloquearTeclasDeFoco(cena);
 		cena.setOnKeyPressed(evento -> {
 			if (evento.getCode() == KeyCode.ESCAPE) {
 				Platform.exit();
@@ -87,6 +91,14 @@ public class MenuView {
 		imagem.setSmooth(true);
 		imagem.getStyleClass().add("miniatura");
 		return imagem;
+	}
+
+	private void bloquearTeclasDeFoco(Scene cena) {
+		cena.addEventFilter(KeyEvent.KEY_PRESSED, evento -> {
+			if (evento.getCode() == KeyCode.ENTER || evento.getCode() == KeyCode.TAB) {
+				evento.consume();
+			}
+		});
 	}
 
 	private void aplicarEstilo(Scene cena) {

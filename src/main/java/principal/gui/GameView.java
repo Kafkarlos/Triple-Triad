@@ -10,6 +10,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -74,6 +75,11 @@ public class GameView {
 		if (css != null) {
 			cena.getStylesheets().add(css.toExternalForm());
 		}
+		cena.addEventFilter(KeyEvent.KEY_PRESSED, evento -> {
+			if (evento.getCode() == KeyCode.ENTER || evento.getCode() == KeyCode.TAB) {
+				evento.consume();
+			}
+		});
 		cena.setOnKeyPressed(evento -> {
 			if (evento.getCode() == KeyCode.ESCAPE) {
 				cenas.trocarPara(SceneManager.MENU);
@@ -91,11 +97,13 @@ public class GameView {
 
 		Button novaPartida = new Button("NOVA PARTIDA");
 		novaPartida.setId("botaoNovaPartida");
+		novaPartida.setFocusTraversable(false);
 		novaPartida.getStyleClass().add("botao-secundario");
 		novaPartida.setOnAction(evento -> novaPartida());
 
 		Button voltar = new Button("VOLTAR AO MENU");
 		voltar.setId("botaoVoltarMenu");
+		voltar.setFocusTraversable(false);
 		voltar.getStyleClass().add("botao-secundario");
 		voltar.setOnAction(evento -> cenas.trocarPara(SceneManager.MENU));
 
@@ -181,7 +189,7 @@ public class GameView {
 
 		Color corDaVez = corDoTurno();
 		rotuloTurno.setText("VEZ DE " + nomeDoJogador(corDaVez));
-		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul");
+		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul", "turno-fim");
 		rotuloTurno.getStyleClass().add(corDaVez == Color.RED ? "turno-vermelho" : "turno-azul");
 
 		int[] placar = controlador.gameScore();
@@ -306,7 +314,7 @@ public class GameView {
 				+ placar[0] + " x " + placar[1] + ".");
 
 		rotuloTurno.setText("PARTIDA ENCERRADA");
-		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul");
+		rotuloTurno.getStyleClass().removeAll("turno-vermelho", "turno-azul", "turno-fim");
 		rotuloTurno.getStyleClass().add("turno-fim");
 
 		desenharTabuleiro();
