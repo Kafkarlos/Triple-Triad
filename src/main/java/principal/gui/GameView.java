@@ -52,6 +52,8 @@ public class GameView {
 	private final Label rotuloMensagem = new Label();
 	private final Label rotuloDica = new Label();
 
+	private StackPane overlayMorteSubita;
+
 	private static final String DICA_DA_MAO = "A primeira carta da mão (destacada em dourado) é a que será jogada na casa escolhida.";
 	private static final String DICA_DE_FIM = "Clique em NOVA PARTIDA para jogar outra vez ou em VOLTAR AO MENU.";
 
@@ -72,7 +74,10 @@ public class GameView {
 		raiz.setCenter(criarCentro());
 		raiz.setBottom(criarRodape());
 
-		Scene cena = new Scene(raiz, App.LARGURA, App.ALTURA);
+		overlayMorteSubita = criarOverlayMorteSubita();
+		StackPane camada = new StackPane(raiz, overlayMorteSubita);
+
+		Scene cena = new Scene(camada, App.LARGURA, App.ALTURA);
 		URL css = getClass().getResource("/Style/style.css");
 		if (css != null) {
 			cena.getStylesheets().add(css.toExternalForm());
@@ -168,12 +173,62 @@ public class GameView {
 		return rodape;
 	}
 
+	private StackPane criarOverlayMorteSubita() {
+		Label titulo = new Label("MORTE SUBITA");
+		titulo.getStyleClass().add("overlay-titulo");
+
+		Label pergunta = new Label("Deseja continuar?");
+		pergunta.getStyleClass().add("overlay-pergunta");
+
+		Button continuar = new Button("CONTINUAR");
+		continuar.setId("botaoContinuarMorteSubita");
+		continuar.setFocusTraversable(false);
+		continuar.getStyleClass().add("botao-continuar");
+		continuar.setOnAction(evento -> continuarAposMorteSubita());
+
+		VBox painel = new VBox(14, titulo, pergunta, continuar);
+		painel.setAlignment(Pos.CENTER);
+		painel.getStyleClass().add("overlay-painel");
+		VBox.setMargin(continuar, new Insets(12, 0, 0, 0));
+
+		StackPane overlay = new StackPane(painel);
+		overlay.getStyleClass().add("overlay-fundo");
+		overlay.setPickOnBounds(true);
+		overlay.setVisible(false);
+		return overlay;
+	}
+
+	private void mostrarOverlayMorteSubita() {
+		overlayMorteSubita.setVisible(true);
+	}
+
+	private void esconderOverlayMorteSubita() {
+		overlayMorteSubita.setVisible(false);
+	}
+
+	private void continuarAposMorteSubita() {
+		if (!overlayMorteSubita.isVisible()) {
+			return;
+		}
+		esconderOverlayMorteSubita();
+
+		int[] placar = controlador.gameScore();
+		controlador.suddenDeath();
+		turno = 0;
+		partidaEncerrada = false;
+		rotuloMensagem.setText("Empate por " + placar[0] + " x " + placar[1]
+				+ "! Morte súbita iniciada com as cartas da cor de cada jogador.");
+		rotuloDica.setText(DICA_DA_MAO);
+		atualizarTela();
+	}
+
 	/** Inicia uma partida nova do zero (sorteia cartas e limpa o tabuleiro). */
 	public void novaPartida() {
 		controlador = new Controlador(new Player(Color.RED), new Player(Color.BLUE));
 		controlador.startGame();
 		turno = 0;
 		partidaEncerrada = false;
+		esconderOverlayMorteSubita();
 		rotuloMensagem.setText("");
 		rotuloDica.setText(DICA_DA_MAO);
 		atualizarTela();
@@ -314,13 +369,7 @@ public class GameView {
 		int[] placar = controlador.gameScore();
 
 		if (vencedor == Color.GRAY) {
-			controlador.suddenDeath();
-			turno = 0;
-			partidaEncerrada = false;
-			rotuloMensagem.setText("Empate por " + placar[0] + " x " + placar[1]
-					+ "! Morte súbita iniciada com as cartas da cor de cada jogador.");
-			rotuloDica.setText(DICA_DA_MAO);
-			atualizarTela();
+			mostrarOverlayMorteSubita();
 			return;
 		}
 
