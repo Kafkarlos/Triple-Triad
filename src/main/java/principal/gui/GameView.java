@@ -1,6 +1,7 @@
 package principal.gui;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 
 import javafx.geometry.Insets;
@@ -188,37 +189,49 @@ public class GameView {
 	}
 	
 	private void desenharMaoVisivelOponente() {
-	    maoVisivelOponente.getChildren().clear();
-	    if (partidaEncerrada) {
-	        return;
-	    }
+		maoVisivelOponente.getChildren().clear();
+		if (partidaEncerrada) {
+			return;
+		}
 
-	    Player atual = controlador.getPlayerOfTurn(turno);
-	    Player oponente = (atual.getColor() == Color.RED)
-	            ? controlador.getPlayerOfTurn(turno + 1)
-	            : controlador.getPlayerOfTurn(turno - 1);
+		List<Card> maoOponente = controlador.getHandOfTurn(turno + 1);
 
-	    Label titulo = new Label("OPONENTE");
-	    titulo.getStyleClass().add("titulo-secundario");
+		Label titulo = new Label("OPONENTE");
+		titulo.getStyleClass().add("titulo-secundario");
 
-	    Label subtitulo = new Label("Cartas visíveis");
-	    subtitulo.getStyleClass().add("dica");
+		Label subtitulo = new Label("Cartas visíveis");
+		subtitulo.getStyleClass().add("dica");
 
-	    maoVisivelOponente.getChildren().addAll(titulo, subtitulo);
+		maoVisivelOponente.getChildren().addAll(titulo, subtitulo);
 
-	    List<Card> visiveis = oponente.getVisibleCards();
-	    if (visiveis.isEmpty()) {
-	        Label semVisiveis = new Label("Nenhuma");
-	        semVisiveis.getStyleClass().add("dica");
-	        maoVisivelOponente.getChildren().add(semVisiveis);
-	        return;
-	    }
+		List<Card> visiveis = new ArrayList<Card>();
+		for (Card carta : maoOponente) {
+			if (carta.isVisible()) {
+				visiveis.add(carta);
+			}
+		}
 
-	    for (Card carta : visiveis) {
-	        CardView visao = CardView.criar(carta, 110);
-	        visao.getStyleClass().add("carta-pequena");
-	        maoVisivelOponente.getChildren().add(visao);
-	    }
+		if (visiveis.isEmpty()) {
+			Label semVisiveis = new Label("Nenhuma");
+			semVisiveis.getStyleClass().add("dica");
+			maoVisivelOponente.getChildren().add(semVisiveis);
+			return;
+		}
+
+		for (Card carta : visiveis) {
+			int posicao = maoOponente.indexOf(carta) + 1;
+
+			Label rotuloPosicao = new Label("Posição na mão: " + posicao + "°");
+			rotuloPosicao.getStyleClass().add("dica");
+
+			CardView visao = CardView.criar(carta, 110);
+			visao.getStyleClass().add("carta-pequena");
+
+			VBox itemCarta = new VBox(2, rotuloPosicao, visao);
+			itemCarta.setAlignment(Pos.CENTER);
+
+			maoVisivelOponente.getChildren().add(itemCarta);
+		}
 	}
 
 	private void desenharTabuleiro() {
